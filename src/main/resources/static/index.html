@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RAG UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 24px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+        margin-top: 0;
+        color: #222;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 20px;
+        background: #fafafa;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 12px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    pre {
+        background: #111827;
+        color: #e5e7eb;
+        padding: 14px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 60px;
+    }
+
+    .error {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    .success {
+        color: #16a34a;
+        font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>RAG Controller UI</h1>
+
+  <div class="card">
+    <h2>GET /rag/query</h2>
+
+    <label for="queryInput">Query</label>
+    <textarea id="queryInput" rows="3" placeholder="Enter your query"></textarea>
+
+    <button onclick="callQuery()">Ask</button>
+
+    <h3>Response</h3>
+    <pre id="queryResponse">No response yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>GET /rag/search</h2>
+
+    <label for="searchInput">Search Query</label>
+    <textarea id="searchInput" rows="3" placeholder="Enter search text"></textarea>
+
+    <button onclick="callSearch()">Search</button>
+
+    <h3>Response</h3>
+    <pre id="searchResponse">No response yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>POST /rag/store</h2>
+
+    <label for="filePathInput">File Path</label>
+    <input
+            id="filePathInput"
+            type="text"
+            placeholder="src/main/resources/<your-file>.pdf"
+    />
+
+    <button onclick="callStore()">Store Embeddings</button>
+
+    <h3>Response</h3>
+    <pre id="storeResponse">No response yet.</pre>
+  </div>
+</div>
+
+<script>
+  async function callQuery() {
+      const query = document.getElementById("queryInput").value.trim();
+      const responseBox = document.getElementById("queryResponse");
+
+      if (!query) {
+          responseBox.textContent = "Please enter a query.";
+          return;
+      }
+
+      responseBox.textContent = "Loading...";
+
+      try {
+          const response = await fetch(`/rag/query?query=${encodeURIComponent(query)}`);
+          const text = await response.text();
+
+          responseBox.textContent = text;
+      } catch (error) {
+          responseBox.textContent = "Error calling /rag/query: " + error.message;
+      }
+  }
+
+  async function callSearch() {
+      const query = document.getElementById("searchInput").value.trim();
+      const responseBox = document.getElementById("searchResponse");
+
+      if (!query) {
+          responseBox.textContent = "Please enter a search query.";
+          return;
+      }
+
+      responseBox.textContent = "Loading...";
+
+      try {
+          const response = await fetch(`/rag/search?query=${encodeURIComponent(query)}`);
+          const text = await response.text();
+
+          responseBox.textContent = text;
+      } catch (error) {
+          responseBox.textContent = "Error calling /rag/search: " + error.message;
+      }
+  }
+
+  async function callStore() {
+      const filePath = document.getElementById("filePathInput").value.trim();
+      const responseBox = document.getElementById("storeResponse");
+
+      if (!filePath) {
+          responseBox.textContent = "Please enter a file path.";
+          return;
+      }
+
+      responseBox.textContent = "Storing embeddings...";
+
+      try {
+          const formData = new URLSearchParams();
+          formData.append("filePath", filePath);
+
+          const response = await fetch("/rag/store", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/x-www-form-urlencoded"
+              },
+              body: formData
+          });
+
+          const text = await response.text();
+
+          responseBox.textContent = text;
+      } catch (error) {
+          responseBox.textContent = "Error calling /rag/store: " + error.message;
+      }
+  }
+</script>
+
+</body>
+</html>
